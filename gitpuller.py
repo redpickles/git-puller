@@ -13,7 +13,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox
 
-APP_VERSION = "0.1.0.4"
+APP_VERSION = "0.1.0.6"
 CONFIG_PATH = Path(__file__).resolve().parent / "gitpuller_config.json"
 
 # Light, utility-style palette.
@@ -78,9 +78,23 @@ class GitPullerApp:
     # ------------------------------------------------------------------ UI
 
     def _build_ui(self):
-        # Top bar: Add on the left, Git Pull fixed at the top-right.
+        # Search row: very top, full width, with a "Search" placeholder.
+        search_row = tk.Frame(self.root, bg=BG)
+        search_row.pack(side="top", fill="x", padx=12, pady=(12, 6))
+        self.search_var = tk.StringVar(value="Search")
+        self._placeholder_active = True
+        self.search_entry = tk.Entry(
+            search_row, textvariable=self.search_var, bg=PANEL, fg=MUTED,
+            relief="solid", bd=1, font=FONT,
+        )
+        self.search_entry.pack(side="left", fill="x", expand=True)
+        self.search_entry.bind("<FocusIn>", self._search_focus_in)
+        self.search_entry.bind("<FocusOut>", self._search_focus_out)
+        self.search_entry.bind("<KeyRelease>", self._apply_filter)
+
+        # Button row: Add on the left, Git Pull fixed at the top-right.
         top = tk.Frame(self.root, bg=BG)
-        top.pack(side="top", fill="x", padx=12, pady=(12, 6))
+        top.pack(side="top", fill="x", padx=12, pady=(0, 6))
 
         tk.Button(
             top, text="Add folder", command=self.add_folder,
@@ -129,6 +143,11 @@ class GitPullerApp:
         self._hint = tk.Label(
             self.list_frame,
             text='No folders yet - click "Add folder" to add projects.',
+            bg=PANEL, fg=MUTED, font=FONT,
+        )
+        self._nomatch = tk.Label(
+            self.list_frame,
+            text="No folders match the search.",
             bg=PANEL, fg=MUTED, font=FONT,
         )
         self._list_window = self.canvas.create_window(
@@ -270,6 +289,34 @@ class GitPullerApp:
         total = len(self.rows)
         checked = sum(1 for row in self.rows.values() if row["var"].get())
         self.count_label.configure(text=f"{checked} of {total} selected")
+
+    def _search_focus_in(self, event):
+        if self._placeholder_active:
+            self._placeholder_active = False
+            self.search_var.set("")
+            self.search_entry.configure(fg=TEXT)
+
+    def _search_focus_out(self, event):
+        if not self.search_var.get().strip():
+            self._placeholder_active = True
+            self.search_var.set("Search")
+            self.search_entry.configure(fg=MUTED)
+            self._apply_filter()
+
+    def _apply_filter(self, event=None):
+        """Show only rows whose path contains the search text (case-insensitive)."""
+        query = "" if self._placeholder_active else self.search_var.get().strip().lower()
+        visible = 0
+        for path, row in self.rows.items():
+            if query in path.lower():
+                row["frame"].pack(fill="x", padx=8, pady=1)
+                visible += 1
+            else:
+                row["frame"].pack_forget()
+        if query and visible == 0 and self.rows:
+            self._nomatch.pack(in_=self.list_frame, padx=8, pady=6)
+        else:
+            self._nomatch.pack_forget()
 
     def _update_hint(self):
         if self.rows:

@@ -6,6 +6,8 @@ third-party dependencies.
 
 ## Features
 
+- Search bar at the very top filters the list by path as you type
+  (case-insensitive; shows a "Search" placeholder when empty).
 - Scrollable list of project folders, each with a checkbox for selection.
   Clicking the folder path itself also toggles its checkbox.
 - "All" toggle in the header to check/uncheck every folder at once.
