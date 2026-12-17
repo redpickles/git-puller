@@ -27,6 +27,8 @@ Git Puller: Windows desktop utility (Tkinter) that batch-runs `git pull` on user
 - v0.1.0.4: 🗑 removal requires confirmation via `messagebox.askyesno` (list/config only; files untouched).
 - v0.1.0.5: top search bar filters rows by substring of path (`_apply_filter`, case-insensitive); "No folders match" hint when empty.
 - v0.1.0.6: search bar moved to the very top (own row above Add folder) with a "Search" placeholder (gray when empty/unfocused; cleared on focus).
+- Added `icon.svg` design asset (blue rounded square, white "GIT" + downward chevron). Not wired into the app (Tkinter can't load SVG natively); no version bump.
+- Added 10 icon variations `icon_01.svg`..`icon_10.svg` (palette/shape/style variants: dark, light, circle, gradient, outline, solid chevron, green, monospace, dark+yellow, transparent).
 
 ## Immediate Next Actions
 1. None required; optional future: remove-confirmation, pull timeout, per-row git branch display.
