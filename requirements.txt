@@ -1,0 +1,2 @@
+# Git Puller uses only the Python standard library (tkinter).
+# No third-party packages are required.
